@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isValidId(id) { 
+      return id is string && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    function isSignedIn() { 
+      return request.auth != null; 
+    }
+    function incoming() { 
+      return request.resource.data; 
+    }
+    function existing() { 
+      return resource.data; 
+    }
+
+    function isValidDevice(data) {
+      return data.keys().hasAll(['id', 'name', 'currentUser', 'nextTurn', 'endTime']) &&
+             data.keys().size() == 5 &&
+             data.id is string && data.id.size() <= 10 &&
+             data.name is string && data.name.size() <= 20 &&
+             (data.currentUser == 'Yaara' || data.currentUser == 'Alon' || data.currentUser == null) &&
+             (data.nextTurn == 'Yaara' || data.nextTurn == 'Alon' || data.nextTurn == null) &&
+             (data.endTime is number || data.endTime == null);
+    }
+
+    match /devices/{deviceId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn(); // Small collection, safe
+
+      allow create: if isSignedIn() && isValidDevice(incoming()) && isValidId(deviceId);
+      
+      allow update: if isSignedIn() && isValidDevice(incoming()) && (
+        // Action: Take Turn
+        // Only allow updating currentUser, nextTurn, and endTime
+        incoming().diff(existing()).affectedKeys().hasOnly(['currentUser', 'nextTurn', 'endTime']) &&
+        // Ensure id and name stay same
+        incoming().id == existing().id &&
+        incoming().name == existing().name &&
+        // Logical check: If someone is already using it, can't take it unless timer expired
+        (existing().currentUser == null || request.time.toMillis() >= existing().endTime)
+      );
+    }
+  }
+}

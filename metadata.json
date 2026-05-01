@@ -1,0 +1,6 @@
+{
+  "name": "Screen Time Manager",
+  "description": "A shared real-time app for siblings Yaara and Alon to manage screen-time turns for PC, TV, and VR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

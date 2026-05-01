@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Device": {
+      "title": "Device",
+      "description": "Represents a shared device and its current screen-time state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "currentUser": { "type": "string", "enum": ["Yaara", "Alon", null] },
+        "nextTurn": { "type": "string", "enum": ["Yaara", "Alon", null] },
+        "endTime": { "type": "number", "description": "Timestamp in milliseconds when the turn ends" },
+        "lastUser": { "type": "string", "enum": ["Yaara", "Alon", null] },
+        "stopTime": { "type": "number", "description": "Timestamp in milliseconds when the turn was stopped" }
+      },
+      "required": ["id", "name", "currentUser", "nextTurn", "endTime"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global application properties like turn duration.",
+      "type": "object",
+      "properties": {
+        "turnDuration": { "type": "number" }
+      },
+      "required": ["turnDuration"]
+    }
+  },
+  "firestore": {
+    "devices/{deviceId}": {
+      "schema": "Device",
+      "description": "Collection of devices (PC, TV, VR) to manage turns."
+    },
+    "settings/{settingId}": {
+      "schema": "Settings",
+      "description": "Global app settings."
+    }
+  }
+}
